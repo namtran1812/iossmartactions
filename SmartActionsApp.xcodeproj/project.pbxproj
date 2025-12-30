@@ -1,0 +1,111 @@
+// !$*UTF8*$!
+{
+  archiveVersion = 1;
+  classes = {};
+  objectVersion = 55;
+  objects = {
+
+/* Begin PBXProject section */
+111111111111111111111111 /* Project object */ = {
+    isa = PBXProject;
+    attributes = {
+      LastUpgradeCheck = 1400;
+    };
+    buildConfigurationList = 111111111111111111111116 /* Build configuration list for PBXProject */;
+    compatibilityVersion = "Xcode 14.0";
+    developmentRegion = en;
+    hasScannedForEncodings = 0;
+    knownRegions = (
+      en,
+    );
+    mainGroup = 111111111111111111111113;
+    productRefGroup = 111111111111111111111114 /* Products */;
+    projectDirPath = "";
+    projectRoot = "";
+    targets = (
+      111111111111111111111115 /* SmartActionsApp */,
+    );
+};
+
+111111111111111111111113 = {
+    isa = PBXGroup;
+    children = (
+      111111111111111111111114 /* Products */,
+    );
+    sourceTree = "<group>";
+};
+
+111111111111111111111114 /* Products */ = {
+    isa = PBXGroup;
+    children = (
+    );
+    name = Products;
+    sourceTree = "<group>";
+};
+
+/* PBXAggregateTarget */
+111111111111111111111115 /* SmartActionsApp */ = {
+    isa = PBXAggregateTarget;
+    buildConfigurationList = 111111111111111111111116 /* Build configuration list for PBXAggregateTarget */;
+    name = SmartActionsApp;
+    productName = SmartActionsApp;
+    buildPhases = (
+      111111111111111111111119 /* Swift Build Phase */,
+    );
+    productReference = 111111111111111111111121 /* SmartActionsApp */;
+};
+
+111111111111111111111119 /* Swift Build Phase */ = {
+    isa = PBXShellScriptBuildPhase;
+    buildActionMask = 2147483647;
+    files = (
+    );
+    inputPaths = (
+    );
+    name = "Run Swift Build";
+    outputPaths = (
+    );
+    runOnlyForDeploymentPostprocessing = 0;
+    shellPath = "/bin/sh";
+    shellScript = "set -e\n# Build the Swift package from the repository root\ncd \"${SRCROOT}\"\nswift build -c debug\n";
+};
+
+111111111111111111111121 /* SmartActionsApp */ = {
+    isa = PBXFileReference;
+    explicitFileType = "wrapper.application";
+    name = SmartActionsApp;
+    path = SmartActionsApp.app;
+    sourceTree = BUILT_PRODUCTS_DIR;
+};
+
+/* Build configurations for target and project */
+111111111111111111111116 = {
+    isa = XCConfigurationList;
+    buildConfigurations = (
+      111111111111111111111117 /* Debug */,
+      111111111111111111111118 /* Release */,
+    );
+    defaultConfigurationIsVisible = 0;
+    defaultConfigurationName = Debug;
+};
+
+111111111111111111111117 /* Debug */ = {
+    isa = XCBuildConfiguration;
+    name = Debug;
+    buildSettings = {
+      ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+      PRODUCT_NAME = "$(TARGET_NAME)";
+    };
+};
+
+111111111111111111111118 /* Release */ = {
+    isa = XCBuildConfiguration;
+    name = Release;
+    buildSettings = {
+      PRODUCT_NAME = "$(TARGET_NAME)";
+    };
+};
+
+};
+  rootObject = 111111111111111111111111 /* Project object */;
+}

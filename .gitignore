@@ -1,0 +1,45 @@
+# Xcode
+.DS_Store
+build/
+DerivedData/
+*.xccheckout
+*.xcscmblueprint
+*.xcuserstate
+*.xcuserdata/
+xcuserdata/
+*.xcworkspace/contents.xcworkspacedata
+
+# Swift Package Manager
+.build/
+/.swiftpm/
+Packages/
+Package.resolved
+
+# Xcode Module cache
+**/ModuleCache/
+
+# SwiftPM artifacts
+/.build/
+
+# Python envs
+venv/
+env/
+
+# macOS
+*.swp
+*.swo
+._*
+
+# Logs
+*.log
+
+# Ignore compiled CoreML models and large binaries; add them with Git LFS if needed
+/Resources/Models/*.mlmodel
+/Resources/Models/*.mlmodelc
+
+# Ignore IDE/editor specific
+.vscode/
+.idea/
+
+# Ignore CocoaPods
+/Pods/

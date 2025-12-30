@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          # If you need CocoaPods or other tools, install them here
+          swift --version
+
+      - name: Download test SentenceEmbedder model (optional)
+        if: ${{ secrets.TEST_EMBEDDER_URL != '' }}
+        run: |
+          set -e
+          mkdir -p Resources/Models
+          curl -L -o Resources/Models/SentenceEmbedder.mlmodel "${{ secrets.TEST_EMBEDDER_URL }}"
+          ls -lh Resources/Models || true
+      - name: Verify fetched model features
+        if: ${{ secrets.TEST_EMBEDDER_URL != '' }}
+        run: |
+          set -e
+          swift tools/check_model.swift Resources/Models/SentenceEmbedder.mlmodel
+
+      - name: Run tests
+        run: |
+          set -e
+          swift test
+
+      - name: Archive test results
+        if: always()
+        run: |
+          echo "Tests finished"

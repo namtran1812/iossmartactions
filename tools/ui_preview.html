@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Smart Actions — UI Preview</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial; padding: 24px; max-width:900px; margin:auto; }
+    textarea { width:100%; height:180px; font-size:16px; padding:8px; box-sizing:border-box; }
+    .controls { display:flex; gap:12px; margin-top:12px; }
+    .controls > * { flex:1; }
+    .btn { padding:10px 14px; background:#007aff; color:white; border-radius:8px; cursor:pointer; border:none; }
+    .secondary { background:#eee; color:#111; }
+    .output { white-space:pre-wrap; background:#fafafa; border:1px solid #ddd; padding:12px; margin-top:16px; min-height:120px; }
+    .row { display:flex; gap:8px; align-items:center; }
+    label { font-weight:600; margin-right:8px; }
+    .presets button { margin-right:6px; }
+  </style>
+</head>
+<body>
+  <h1>Smart Actions — UI Preview</h1>
+  <p>Interactive preview of RunActionView. This is a lightweight simulation — works in any browser.</p>
+
+  <textarea id="input">Apple releases a new iPhone with improved battery life. Developers meet at the Swift conference to discuss language evolution. A new cafe opened downtown and customers love it. The bakery sold out of croissants.</textarea>
+
+  <div class="controls">
+    <div>
+      <label>Style</label>
+      <select id="style">
+        <option value="brief">Brief</option>
+        <option value="detailed">Detailed</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Format</label>
+      <select id="format">
+        <option value="paragraph">Paragraph</option>
+        <option value="bullets">Bullets</option>
+      </select>
+    </div>
+
+        <div>
+      <label>MMR Preset</label>
+      <div class="presets">
+        <button class="btn secondary" data-lambda="1.0" id="presetFocused">Focused</button>
+        <button class="btn secondary" data-lambda="0.7" id="presetBalanced">Balanced</button>
+        <button class="btn secondary" data-lambda="0.0" id="presetDiverse">Diverse</button>
+      </div>
+    </div>
+  </div>
+
+    <div style="margin-top:12px;">
+    <button class="btn" id="summarize">Summarize</button>
+    <button class="btn secondary" id="save">Save (noop)</button>
+    <button class="btn secondary" id="settings">Settings (noop)</button>
+  </div>
+
+  <div style="margin-top:8px; font-size:14px; color:#444;">
+    Active preset: <strong id="activePreset">Balanced</strong>
+    &nbsp;•&nbsp; Lambda: <strong id="activeLambda">0.70</strong>
+  </div>
+
+  <div class="output" id="output"></div>
+
+  <script>
+    // Simple tokenizer + toy embedder + MMR implemented in JS for preview only
+    function splitSentences(text) {
+      return text.split(/[.!?]\s+/).map(s => s.trim()).filter(Boolean);
+    }
+
+    function embed(text) {
+      // map topic words to 3-d vector
+      const t = text.toLowerCase();
+      if (t.includes('apple') || t.includes('developers') || t.includes('swift')) return [1,0,0];
+      if (t.includes('bakery') || t.includes('bread') || t.includes('cafe')) return [0,1,0];
+      return [0,0,1];
+    }
+
+    function dot(a,b){return a.reduce((s,ai,i)=>s+ai*b[i],0)}
+    function norm(a){return Math.sqrt(dot(a,a))}
+    function cosine(a,b){const n=norm(a)*norm(b);return n===0?0:dot(a,b)/n}
+
+  function mmrSelect(sentences, docEmb, k, lambda) {
+      const embeddings = sentences.map(s => embed(s));
+      const selected = [];
+      const candidateIdxs = sentences.map((_,i)=>i);
+      while (selected.length < k && candidateIdxs.length) {
+        let bestIdx = null; let bestScore = -Infinity;
+        for (const idx of candidateIdxs) {
+          const rel = cosine(embeddings[idx], docEmb);
+          let maxSim = 0;
+          for (const sIdx of selected) { maxSim = Math.max(maxSim, cosine(embeddings[idx], embeddings[sIdx])); }
+          const mmr = lambda * rel - (1-lambda) * maxSim;
+          if (mmr > bestScore) { bestScore = mmr; bestIdx = idx; }
+        }
+        if (bestIdx!==null) {
+          selected.push(bestIdx);
+          const pos = candidateIdxs.indexOf(bestIdx); if (pos>=0) candidateIdxs.splice(pos,1);
+        } else break;
+      }
+      return selected.sort((a,b)=>a-b).map(i=>sentences[i]);
+    }
+
+    // Wire preset buttons to update the active preset and summarize lambda
+    document.getElementById('presetFocused').addEventListener('click', (e)=>{
+      setPreset(e.target, 'Focused', '1.0');
+    });
+    document.getElementById('presetBalanced').addEventListener('click', (e)=>{
+      setPreset(e.target, 'Balanced', '0.7');
+    });
+    document.getElementById('presetDiverse').addEventListener('click', (e)=>{
+      setPreset(e.target, 'Diverse', '0.0');
+    });
+
+    function setPreset(button, label, lambda) {
+      document.querySelectorAll('.presets button').forEach(x=>x.classList.remove('active'));
+      button.classList.add('active');
+      button.blur();
+      document.getElementById('summarize').dataset.lambda = lambda;
+      document.getElementById('activePreset').textContent = label;
+      document.getElementById('activeLambda').textContent = parseFloat(lambda).toFixed(2);
+    }
+    // default
+    document.getElementById('summarize').dataset.lambda = '0.7';
+
+    document.getElementById('summarize').addEventListener('click', ()=>{
+      const text = document.getElementById('input').value;
+      const style = document.getElementById('style').value;
+      const format = document.getElementById('format').value;
+      const sentences = splitSentences(text);
+      const maxSentences = style === 'brief' ? 2 : 5;
+      const lambda = parseFloat(document.getElementById('summarize').dataset.lambda || '0.7');
+      const docEmb = embed(text);
+      const selected = mmrSelect(sentences, docEmb, Math.min(maxSentences, sentences.length), lambda);
+      let out = selected.join('. ');
+      if (format === 'bullets') out = selected.map(s=>'• '+s).join('\n');
+      document.getElementById('output').textContent = out;
+    });
+
+  // wire preset initial active (match app default: Balanced)
+  setPreset(document.getElementById('presetBalanced'), 'Balanced', '0.7');
+  </script>
+</body>
+</html>
